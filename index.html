@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Film Vault</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-deep: #08090c;
+    --bg-panel: #0e1017;
+    --bg-card: #141620;
+    --bg-hover: #1a1d2e;
+    --border: #1e2235;
+    --border-light: #2a2e45;
+    --text-primary: #e8e6e1;
+    --text-secondary: #8a8b96;
+    --text-dim: #55566a;
+    --accent-gold: #c9a84c;
+    --accent-gold-dim: #6b5a2e;
+    --accent-blue: #4a7fff;
+    --accent-teal: #3abba4;
+    --accent-rose: #c75d6e;
+    --accent-violet: #8b6fc0;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
+  }
+
+  html { font-size: 15px; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Atmospheric background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(74, 127, 255, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(201, 168, 76, 0.03) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(139, 111, 192, 0.02) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 2rem 2.5rem 4rem; }
+
+  /* Header */
+  header { margin-bottom: 2.5rem; }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.25rem;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+
+  h1 .accent { color: var(--accent-gold); }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    opacity: 0.7;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--accent-gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .stat-divider {
+    width: 1px;
+    background: var(--border);
+    align-self: stretch;
+  }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .filter-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    padding-left: 0.25rem;
+  }
+
+  .filter-group input,
+  .filter-group select {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 0.55rem 0.9rem;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    min-width: 160px;
+  }
+
+  .filter-group input:focus,
+  .filter-group select:focus {
+    border-color: var(--accent-gold-dim);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.08);
+  }
+
+  .filter-group select { cursor: pointer; appearance: none; padding-right: 2rem; }
+
+  .filter-group .select-wrap { position: relative; }
+
+  .filter-group .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    pointer-events: none;
+    font-size: 0.8rem;
+  }
+
+  .search-input { min-width: 240px !important; }
+
+  .filter-tags {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-self: flex-end;
+    padding-bottom: 0.1rem;
+  }
+
+  .filter-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.65rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .filter-tag:hover { border-color: var(--accent-gold-dim); color: var(--text-primary); }
+  .filter-tag.active { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(201,168,76,0.06); }
+  .filter-tag .count { color: var(--text-dim); font-size: 0.65rem; }
+
+  .clear-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+    align-self: flex-end;
+    margin-bottom: 0.1rem;
+  }
+
+  .clear-btn:hover { border-color: var(--accent-rose); color: var(--accent-rose); }
+
+  /* Table */
+  .table-wrap {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    background: var(--bg-panel);
+    z-index: 2;
+  }
+
+  thead th:hover { color: var(--text-secondary); }
+  thead th.sorted { color: var(--accent-gold); }
+  thead th .sort-arrow { margin-left: 0.35rem; font-size: 0.6rem; opacity: 0.5; }
+  thead th.sorted .sort-arrow { opacity: 1; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-hover); }
+
+  tbody td {
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    vertical-align: top;
+  }
+
+  .movie-title-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .movie-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .movie-desc {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    max-width: 340px;
+  }
+
+  .year-cell {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+  }
+
+  .genre-tags {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+
+  .genre-tag {
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .genre-tag.sci-fi { background: rgba(74,127,255,0.1); color: var(--accent-blue); border: 1px solid rgba(74,127,255,0.15); }
+  .genre-tag.drama { background: rgba(139,111,192,0.1); color: var(--accent-violet); border: 1px solid rgba(139,111,192,0.15); }
+  .genre-tag.space { background: rgba(58,187,164,0.1); color: var(--accent-teal); border: 1px solid rgba(58,187,164,0.15); }
+  .genre-tag.thriller { background: rgba(199,93,110,0.1); color: var(--accent-rose); border: 1px solid rgba(199,93,110,0.15); }
+  .genre-tag.war { background: rgba(199,150,93,0.1); color: #c7964d; border: 1px solid rgba(199,150,93,0.15); }
+  .genre-tag.mystery { background: rgba(100,140,180,0.1); color: #648cb4; border: 1px solid rgba(100,140,180,0.15); }
+  .genre-tag.biography { background: rgba(160,130,100,0.1); color: #a08264; border: 1px solid rgba(160,130,100,0.15); }
+  .genre-tag.horror { background: rgba(180,60,60,0.1); color: #b43c3c; border: 1px solid rgba(180,60,60,0.15); }
+
+  .platform-cell {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .platform-badge {
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    background: rgba(201,168,76,0.06);
+    border: 1px solid rgba(201,168,76,0.12);
+    color: var(--accent-gold);
+    white-space: nowrap;
+  }
+
+  .platform-badge.rental {
+    background: rgba(85,86,106,0.15);
+    border-color: rgba(85,86,106,0.25);
+    color: var(--text-dim);
+  }
+
+  .rating-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .rating-bar-bg {
+    width: 50px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .rating-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .rating-bar.high { background: var(--accent-teal); }
+  .rating-bar.medium { background: var(--accent-gold); }
+  .rating-bar.low { background: var(--accent-rose); }
+
+  .rating-num {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.88rem;
+    font-weight: 500;
+    min-width: 1.8rem;
+  }
+
+  .rating-num.high { color: var(--accent-teal); }
+  .rating-num.medium { color: var(--accent-gold); }
+  .rating-num.low { color: var(--accent-rose); }
+
+  .content-note {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .no-results {
+    padding: 3rem;
+    text-align: center;
+    color: var(--text-dim);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeInUp 0.4s ease both;
+  }
+
+  header { animation: fadeInUp 0.5s ease both; }
+  .stats-bar { animation: fadeInUp 0.5s 0.1s ease both; }
+  .filters { animation: fadeInUp 0.5s 0.2s ease both; }
+  .table-wrap { animation: fadeInUp 0.5s 0.3s ease both; }
+
+  tbody tr {
+    animation: fadeInUp 0.3s ease both;
+  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .app { padding: 1.5rem 1rem; }
+    h1 { font-size: 2.2rem; }
+    .movie-desc { max-width: 220px; }
+  }
+
+  @media (max-width: 768px) {
+    .stats-bar { flex-wrap: wrap; gap: 1rem; }
+    .filters { flex-direction: column; align-items: stretch; }
+    .filter-group input, .filter-group select { min-width: 100%; }
+    .filter-tags { justify-content: flex-start; }
+    table { font-size: 0.82rem; }
+    td, th { padding: 0.6rem 0.5rem !important; }
+    .movie-desc { display: none; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title-row">
+      <h1>Film <span class="accent">Vault</span></h1>
+      <span class="subtitle">Curated Picks</span>
+    </div>
+    <p class="tagline">Sci-fi, drama, and everything in between &mdash; no filler</p>
+    <div class="stats-bar" id="statsBar"></div>
+  </header>
+
+  <div class="filters" id="filters">
+    <div class="filter-group">
+      <span class="filter-label">Search</span>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search titles, descriptions...">
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Genre</span>
+      <div class="select-wrap">
+        <select id="genreFilter"><option value="">All Genres</option></select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Platform</span>
+      <div class="select-wrap">
+        <select id="platformFilter"><option value="">All Platforms</option></select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Decade</span>
+      <div class="select-wrap">
+        <select id="decadeFilter">
+          <option value="">All Years</option>
+          <option value="2020">2020s</option>
+          <option value="2010">2010s</option>
+          <option value="2000">2000s</option>
+          <option value="1990">1990s</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Min Rating</span>
+      <div class="select-wrap">
+        <select id="ratingFilter">
+          <option value="">Any Rating</option>
+          <option value="8">8.0+</option>
+          <option value="7.5">7.5+</option>
+          <option value="7">7.0+</option>
+        </select>
+      </div>
+    </div>
+    <button class="clear-btn" id="clearBtn">Clear Filters</button>
+  </div>
+
+  <div class="filter-tags" id="quickTags"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="title">Title <span class="sort-arrow">▲</span></th>
+          <th data-sort="year">Year <span class="sort-arrow">▲</span></th>
+          <th data-sort="genre">Genre <span class="sort-arrow">▲</span></th>
+          <th data-sort="platform">Streaming <span class="sort-arrow">▲</span></th>
+          <th data-sort="rating">Rating <span class="sort-arrow">▲</span></th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="no-results" id="noResults" style="display:none;">No films match your filters</div>
+  </div>
+</div>
+
+<script>
+const movies = [
+  // === SCI-FI: SPACE ===
+  { title: "Moon", year: 2009, genres: ["Sci-Fi", "Space", "Drama"], platforms: ["Tubi", "Netflix"], rating: 7.8, desc: "A solitary astronaut on a lunar base discovers a disturbing secret about his mission.", note: "Cerebral slow-burn" },
+  { title: "Sunshine", year: 2007, genres: ["Sci-Fi", "Space", "Thriller"], platforms: ["Tubi"], rating: 7.2, desc: "A crew journeys to reignite the dying sun with a massive stellar bomb.", note: "Intense final act" },
+  { title: "Contact", year: 1997, genres: ["Sci-Fi", "Space", "Drama"], platforms: ["Roku Channel", "Hoopla"], rating: 7.5, desc: "An astronomer receives a message from deep space with plans for a mysterious machine.", note: "Philosophical sci-fi" },
+  { title: "Dune: Part One", year: 2021, genres: ["Sci-Fi", "Space"], platforms: ["Max"], rating: 8.0, desc: "Denis Villeneuve's majestic adaptation of Frank Herbert's novel follows Paul Atreides to a desert planet with the universe's most precious resource.", note: "Epic scale; stunning visuals" },
+  { title: "Dune: Part Two", year: 2024, genres: ["Sci-Fi", "Space"], platforms: ["Max", "Hulu"], rating: 8.5, desc: "Paul Atreides unites with the Fremen and sets in motion a galaxy-altering crusade in this spectacular sequel.", note: "Even better than Part One" },
+  { title: "Europa Report", year: 2013, genres: ["Sci-Fi", "Space", "Thriller"], platforms: ["Tubi", "Pluto TV", "Hulu"], rating: 6.4, desc: "A found-footage thriller following astronauts on a mission to Jupiter's moon Europa.", note: "Realistic hard sci-fi" },
+  { title: "Ad Astra", year: 2019, genres: ["Sci-Fi", "Space", "Drama"], platforms: ["Hulu", "Tubi"], rating: 6.5, desc: "An astronaut travels to the outer edges of the solar system to find his missing father.", note: "Meditative pacing" },
+  { title: "Prospect", year: 2018, genres: ["Sci-Fi", "Space"], platforms: ["Hulu", "Tubi", "Plex"], rating: 6.3, desc: "A father and daughter navigate an alien moon's toxic forest to mine precious gems.", note: "Indie gem, great world-building" },
+  { title: "Aniara", year: 2018, genres: ["Sci-Fi", "Space", "Drama"], platforms: ["Hulu"], rating: 6.3, desc: "A passenger ship headed to Mars is knocked off course and drifts endlessly into the void.", note: "Swedish; existential" },
+  { title: "Proxima", year: 2019, genres: ["Sci-Fi", "Space", "Drama"], platforms: ["Prime Video"], rating: 6.6, desc: "A French astronaut prepares for a year-long mission to the ISS while struggling to leave her daughter behind.", note: "Grounded and emotional" },
+
+  // === SCI-FI: NON-SPACE ===
+  { title: "Children of Men", year: 2006, genres: ["Sci-Fi", "Drama", "Thriller"], platforms: ["Peacock"], rating: 7.9, desc: "In a world where humans can no longer reproduce, one man must protect the first pregnant woman in 18 years.", note: "Masterful long takes" },
+  { title: "Upgrade", year: 2018, genres: ["Sci-Fi", "Thriller"], platforms: ["Netflix"], rating: 7.5, desc: "A technophobe gets an AI chip implanted after a violent attack, gaining superhuman abilities and a dangerous partner.", note: "Tight action thriller" },
+  { title: "Predestination", year: 2014, genres: ["Sci-Fi", "Thriller", "Mystery"], platforms: ["Tubi", "Pluto TV", "Netflix"], rating: 7.4, desc: "A temporal agent pursues the one criminal that has eluded him through time in this mind-bending thriller.", note: "Wild twists" },
+  { title: "Looper", year: 2012, genres: ["Sci-Fi", "Thriller"], platforms: ["Pluto TV"], rating: 7.4, desc: "A hitman who eliminates targets sent from the future faces his own future self.", note: "Smart action sci-fi" },
+  { title: "Finch", year: 2021, genres: ["Sci-Fi", "Drama"], platforms: ["Apple TV+"], rating: 7.3, desc: "A dying engineer builds a robot to care for his beloved dog after he's gone in a post-apocalyptic world.", note: "Warm; Tom Hanks one-man show" },
+  { title: "Coherence", year: 2013, genres: ["Sci-Fi", "Mystery", "Thriller"], platforms: ["Tubi", "Peacock", "Plex"], rating: 7.2, desc: "A dinner party takes a surreal turn when a comet passes overhead and reality begins to fracture.", note: "Low budget, high concept" },
+  { title: "Never Let Me Go", year: 2010, genres: ["Sci-Fi", "Drama"], platforms: ["Hulu", "Prime Video"], rating: 7.1, desc: "Three friends grow up in an idyllic English boarding school, unaware of the devastating truth about their existence.", note: "Heartbreaking; Kazuo Ishiguro" },
+  { title: "Melancholia", year: 2011, genres: ["Sci-Fi", "Drama"], platforms: ["Prime Video", "Tubi"], rating: 7.1, desc: "Two sisters navigate depression and family dysfunction as a rogue planet hurtles toward Earth.", note: "Visually stunning; brief opening nudity" },
+  { title: "I'm Your Man", year: 2021, genres: ["Sci-Fi", "Drama"], platforms: ["Netflix", "Kanopy", "Plex"], rating: 7.1, desc: "A scientist must live with a humanoid robot designed to be her ideal partner as part of an evaluation study.", note: "German; witty and moving" },
+  { title: "Another Earth", year: 2011, genres: ["Sci-Fi", "Drama"], platforms: ["Max"], rating: 6.9, desc: "A young woman who caused a fatal accident seeks redemption as a duplicate Earth appears in the sky.", note: "Intimate indie sci-fi" },
+  { title: "Nope", year: 2022, genres: ["Sci-Fi", "Horror", "Mystery"], platforms: ["Peacock"], rating: 6.8, desc: "Residents of a lonely California gulch witness an uncanny and chilling discovery in this Jordan Peele spectacle.", note: "Tense; some horror elements" },
+  { title: "Annihilation", year: 2018, genres: ["Sci-Fi", "Horror", "Mystery"], platforms: ["Paramount+"], rating: 6.8, desc: "A biologist leads an expedition into a mysterious quarantined zone where the laws of nature don't apply.", note: "Eerie and cerebral" },
+  { title: "The Creator", year: 2023, genres: ["Sci-Fi", "Thriller"], platforms: ["Hulu", "Disney+"], rating: 6.7, desc: "In a future war between humans and AI, a soldier discovers a child-like weapon that could end the conflict.", note: "Stunning visuals" },
+  { title: "Midnight Special", year: 2016, genres: ["Sci-Fi", "Drama", "Mystery"], platforms: ["Max"], rating: 6.6, desc: "A father goes on the run to protect his son who possesses extraordinary, unexplained powers.", note: "Spielberg-esque chase film" },
+  { title: "After Yang", year: 2021, genres: ["Sci-Fi", "Drama"], platforms: ["Tubi", "Kanopy", "Plex"], rating: 6.6, desc: "A family confronts questions about identity and memory when their AI companion malfunctions.", note: "Tender, contemplative" },
+  { title: "Oxygen", year: 2021, genres: ["Sci-Fi", "Thriller", "Mystery"], platforms: ["Netflix"], rating: 6.5, desc: "A woman wakes in a cryogenic pod with no memory, racing to find out who she is before her oxygen runs out.", note: "French; single-location tension" },
+  { title: "Vesper", year: 2022, genres: ["Sci-Fi", "Drama"], platforms: ["Hulu"], rating: 6.2, desc: "In a collapsed ecosystem, a resourceful teenager uses her bio-hacking skills to fight for a future.", note: "Gorgeous biopunk world" },
+
+  // === PRESTIGE DRAMA ===
+  { title: "Parasite", year: 2019, genres: ["Drama", "Thriller"], platforms: ["Hulu", "Max"], rating: 8.5, desc: "A poor family schemes to infiltrate a wealthy household in Bong Joon-ho's genre-defying masterpiece.", note: "Best Picture winner" },
+  { title: "Oppenheimer", year: 2023, genres: ["Drama", "Biography"], platforms: ["Peacock"], rating: 8.2, desc: "The story of J. Robert Oppenheimer and his role in the creation of the atomic bomb.", note: "Epic 3-hour runtime; brief sexual scene" },
+  { title: "1917", year: 2019, genres: ["Drama", "War"], platforms: ["Netflix"], rating: 8.2, desc: "Two soldiers must cross enemy territory to deliver a message that could save 1,600 lives, filmed in one continuous shot.", note: "Immersive single-take style" },
+  { title: "Spotlight", year: 2015, genres: ["Drama", "Biography"], platforms: ["Peacock", "Tubi", "Kanopy"], rating: 8.1, desc: "The Boston Globe's investigative team uncovers a massive scandal of child abuse within the Catholic Church.", note: "Best Picture winner" },
+  { title: "The Holdovers", year: 2023, genres: ["Drama"], platforms: ["Peacock"], rating: 7.9, desc: "A cranky teacher supervises students who can't go home over Christmas break in 1970, forming unexpected bonds.", note: "Warm, funny; Oscar-winning" },
+  { title: "Marriage Story", year: 2019, genres: ["Drama"], platforms: ["Netflix"], rating: 7.9, desc: "A stage director and his actor wife struggle through a coast-to-coast divorce that pushes them to their limits.", note: "Devastating performances" },
+  { title: "Past Lives", year: 2023, genres: ["Drama"], platforms: ["Max"], rating: 7.8, desc: "Two childhood friends are reunited decades later, confronting the lives they could have led together.", note: "Achingly beautiful" },
+  { title: "Manchester by the Sea", year: 2016, genres: ["Drama"], platforms: ["Prime Video"], rating: 7.8, desc: "A man returns to his hometown after his brother's death and must confront the devastating memories he left behind.", note: "Oscar-winning Casey Affleck" },
+  { title: "Dunkirk", year: 2017, genres: ["Drama", "War", "Thriller"], platforms: ["Peacock"], rating: 7.8, desc: "Allied soldiers are surrounded at Dunkirk and must fight for evacuation in Nolan's visceral WWII epic.", note: "Minimal dialogue, maximum tension" },
+  { title: "All Quiet on the Western Front", year: 2022, genres: ["Drama", "War"], platforms: ["Netflix"], rating: 7.8, desc: "A young German soldier faces the brutal reality of World War I as his patriotic ideals crumble.", note: "Harrowing; strong war violence" },
+  { title: "Sound of Metal", year: 2019, genres: ["Drama"], platforms: ["Prime Video"], rating: 7.7, desc: "A drummer's world is shattered when he begins to lose his hearing, forcing him to reconsider everything.", note: "Extraordinary sound design" },
+  { title: "Aftersun", year: 2022, genres: ["Drama"], platforms: ["Hulu", "MUBI"], rating: 7.6, desc: "A woman reflects on a shared vacation with her father, piecing together his hidden struggles.", note: "Quiet, devastating debut" },
+  { title: "Anatomy of a Fall", year: 2023, genres: ["Drama", "Thriller", "Mystery"], platforms: ["Hulu", "Prime Video"], rating: 7.6, desc: "A woman is suspected of murdering her husband, and their visually impaired son becomes a key witness.", note: "French; riveting courtroom drama" },
+  { title: "Roma", year: 2018, genres: ["Drama"], platforms: ["Netflix"], rating: 7.6, desc: "A year in the life of a maid for a middle-class family in 1970s Mexico City, rendered in stunning black and white.", note: "Cuarón's most personal film" },
+  { title: "The Florida Project", year: 2017, genres: ["Drama"], platforms: ["Prime Video", "Kanopy"], rating: 7.6, desc: "A six-year-old and her ragtag friends have endless adventures in a budget motel near Disney World, while her mother struggles.", note: "Joyful yet heartbreaking" },
+  { title: "The Banshees of Inisherin", year: 2022, genres: ["Drama"], platforms: ["Max", "Hulu"], rating: 7.6, desc: "A man is bewildered when his lifelong friend abruptly ends their relationship on a remote Irish island.", note: "Dark comedy elements" },
+  { title: "Killers of the Flower Moon", year: 2023, genres: ["Drama", "Mystery", "Biography"], platforms: ["Apple TV+"], rating: 7.5, desc: "Members of the Osage Nation are murdered for their oil wealth in 1920s Oklahoma in Scorsese's epic.", note: "3.5-hour epic" },
+  { title: "The Favourite", year: 2018, genres: ["Drama", "Biography"], platforms: ["Netflix", "Peacock"], rating: 7.5, desc: "Two cousins vie for the affection of frail Queen Anne in this wickedly funny period drama.", note: "Some sexual content" },
+  { title: "Conclave", year: 2024, genres: ["Drama", "Thriller"], platforms: ["Peacock", "Prime Video"], rating: 7.4, desc: "Cardinals locked in the Sistine Chapel to elect a new Pope confront secrets that could shake the Church.", note: "Taut political thriller" },
+  { title: "A Hidden Life", year: 2019, genres: ["Drama", "War", "Biography"], platforms: ["Hulu", "Disney+"], rating: 7.4, desc: "An Austrian farmer refuses to fight for the Nazis, risking everything for his conscience.", note: "Terrence Malick; meditative" },
+  { title: "Minari", year: 2020, genres: ["Drama"], platforms: ["Prime Video", "Paramount+"], rating: 7.4, desc: "A Korean-American family moves to rural Arkansas to pursue their version of the American Dream.", note: "Warm; Oscar-winning grandmother" },
+  { title: "Nomadland", year: 2020, genres: ["Drama"], platforms: ["Hulu", "Disney+"], rating: 7.3, desc: "A woman embarks on a journey through the American West, living as a modern-day nomad after economic collapse.", note: "Best Picture winner" },
+  { title: "The Zone of Interest", year: 2023, genres: ["Drama", "War"], platforms: ["Max"], rating: 7.0, desc: "The commandant of Auschwitz and his family live their idyllic life next to the camp in this chilling portrait of evil.", note: "Deeply unsettling; Best Intl Film" },
+  { title: "The Power of the Dog", year: 2021, genres: ["Drama", "Thriller"], platforms: ["Netflix"], rating: 6.8, desc: "A domineering rancher torments his brother's new wife and her son, until buried secrets emerge.", note: "Slow-building tension" },
+];
+
+// State
+let sortCol = 'rating';
+let sortDir = 'desc';
+let activeQuickTag = null;
+
+// Extract unique values
+function getUnique(key) {
+  const set = new Set();
+  movies.forEach(m => {
+    if (key === 'genres') m.genres.forEach(g => set.add(g));
+    else if (key === 'platforms') m.platforms.forEach(p => set.add(p));
+  });
+  return [...set].sort();
+}
+
+// Initialize dropdowns
+function initFilters() {
+  const genres = getUnique('genres');
+  const platforms = getUnique('platforms');
+  const genreSelect = document.getElementById('genreFilter');
+  const platSelect = document.getElementById('platformFilter');
+
+  genres.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g; opt.textContent = g;
+    genreSelect.appendChild(opt);
+  });
+  platforms.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    platSelect.appendChild(opt);
+  });
+}
+
+// Quick genre tags
+function initQuickTags() {
+  const container = document.getElementById('quickTags');
+  const tagDefs = [
+    { label: 'Space', filter: 'Space' },
+    { label: 'Sci-Fi', filter: 'Sci-Fi' },
+    { label: 'Drama', filter: 'Drama' },
+    { label: 'Thriller', filter: 'Thriller' },
+    { label: 'War', filter: 'War' },
+    { label: 'Mystery', filter: 'Mystery' },
+  ];
+
+  tagDefs.forEach(t => {
+    const count = movies.filter(m => m.genres.includes(t.filter)).length;
+    const el = document.createElement('button');
+    el.className = 'filter-tag';
+    el.dataset.genre = t.filter;
+    el.innerHTML = `${t.label} <span class="count">${count}</span>`;
+    el.addEventListener('click', () => {
+      if (activeQuickTag === t.filter) {
+        activeQuickTag = null;
+        el.classList.remove('active');
+      } else {
+        container.querySelectorAll('.filter-tag').forEach(b => b.classList.remove('active'));
+        activeQuickTag = t.filter;
+        el.classList.add('active');
+      }
+      document.getElementById('genreFilter').value = '';
+      renderTable();
+    });
+    container.appendChild(el);
+  });
+}
+
+// Stats
+function updateStats(filtered) {
+  const bar = document.getElementById('statsBar');
+  const avgRating = (filtered.reduce((s, m) => s + m.rating, 0) / (filtered.length || 1)).toFixed(1);
+  const decades = new Set(filtered.map(m => Math.floor(m.year / 10) * 10));
+  const plats = new Set();
+  filtered.forEach(m => m.platforms.forEach(p => plats.add(p)));
+
+  bar.innerHTML = `
+    <div class="stat"><span class="stat-value">${filtered.length}</span><span class="stat-label">Films</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span class="stat-value">${avgRating}</span><span class="stat-label">Avg IMDb</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span class="stat-value">${decades.size}</span><span class="stat-label">Decades</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span class="stat-value">${plats.size}</span><span class="stat-label">Platforms</span></div>
+  `;
+}
+
+// Genre tag HTML
+function genreHTML(genres) {
+  return genres.map(g => {
+    let cls = 'genre-tag ';
+    const gl = g.toLowerCase();
+    if (gl === 'sci-fi') cls += 'sci-fi';
+    else if (gl === 'space') cls += 'space';
+    else if (gl === 'drama') cls += 'drama';
+    else if (gl === 'thriller') cls += 'thriller';
+    else if (gl === 'war') cls += 'war';
+    else if (gl === 'mystery') cls += 'mystery';
+    else if (gl === 'biography') cls += 'biography';
+    else if (gl === 'horror') cls += 'horror';
+    else cls += 'drama';
+    return `<span class="${cls}">${g}</span>`;
+  }).join('');
+}
+
+// Rating class
+function ratingClass(r) {
+  if (r >= 7.5) return 'high';
+  if (r >= 6.5) return 'medium';
+  return 'low';
+}
+
+// Render
+function renderTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const genre = document.getElementById('genreFilter').value;
+  const platform = document.getElementById('platformFilter').value;
+  const decade = document.getElementById('decadeFilter').value;
+  const minRating = document.getElementById('ratingFilter').value;
+
+  let filtered = movies.filter(m => {
+    if (search && !m.title.toLowerCase().includes(search) && !m.desc.toLowerCase().includes(search)) return false;
+    const genreFilter = genre || activeQuickTag;
+    if (genreFilter && !m.genres.includes(genreFilter)) return false;
+    if (platform && !m.platforms.includes(platform)) return false;
+    if (decade && (m.year < +decade || m.year >= +decade + 10)) return false;
+    if (minRating && m.rating < +minRating) return false;
+    return true;
+  });
+
+  // Sort
+  filtered.sort((a, b) => {
+    let va, vb;
+    if (sortCol === 'title') { va = a.title; vb = b.title; }
+    else if (sortCol === 'year') { va = a.year; vb = b.year; }
+    else if (sortCol === 'genre') { va = a.genres[0]; vb = b.genres[0]; }
+    else if (sortCol === 'platform') { va = a.platforms[0] || ''; vb = b.platforms[0] || ''; }
+    else if (sortCol === 'rating') { va = a.rating; vb = b.rating; }
+    else { va = a.title; vb = b.title; }
+
+    if (typeof va === 'string') {
+      return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    }
+    return sortDir === 'asc' ? va - vb : vb - va;
+  });
+
+  updateStats(filtered);
+
+  const tbody = document.getElementById('tableBody');
+  const noResults = document.getElementById('noResults');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+
+  noResults.style.display = 'none';
+
+  tbody.innerHTML = filtered.map((m, i) => {
+    const rc = ratingClass(m.rating);
+    const barWidth = ((m.rating - 5) / 5) * 100;
+    return `<tr style="animation-delay:${Math.min(i * 0.03, 0.5)}s">
+      <td>
+        <div class="movie-title-cell">
+          <span class="movie-title">${m.title}</span>
+          <span class="movie-desc">${m.desc}</span>
+        </div>
+      </td>
+      <td class="year-cell">${m.year}</td>
+      <td><div class="genre-tags">${genreHTML(m.genres)}</div></td>
+      <td><div class="platform-cell">${m.platforms.map(p => `<span class="platform-badge">${p}</span>`).join('')}</div></td>
+      <td>
+        <div class="rating-cell">
+          <span class="rating-num ${rc}">${m.rating}</span>
+          <div class="rating-bar-bg"><div class="rating-bar ${rc}" style="width:${barWidth}%"></div></div>
+        </div>
+      </td>
+      <td><span class="content-note">${m.note}</span></td>
+    </tr>`;
+  }).join('');
+
+  // Update header sort state
+  document.querySelectorAll('thead th[data-sort]').forEach(th => {
+    th.classList.toggle('sorted', th.dataset.sort === sortCol);
+    const arrow = th.querySelector('.sort-arrow');
+    if (th.dataset.sort === sortCol) {
+      arrow.textContent = sortDir === 'asc' ? '▲' : '▼';
+    } else {
+      arrow.textContent = '▲';
+    }
+  });
+}
+
+// Sort handlers
+document.querySelectorAll('thead th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.sort;
+    if (sortCol === col) {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortCol = col;
+      sortDir = col === 'rating' || col === 'year' ? 'desc' : 'asc';
+    }
+    renderTable();
+  });
+});
+
+// Filter handlers
+['searchInput', 'genreFilter', 'platformFilter', 'decadeFilter', 'ratingFilter'].forEach(id => {
+  document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', () => {
+    if (id === 'genreFilter') {
+      activeQuickTag = null;
+      document.querySelectorAll('.filter-tag').forEach(b => b.classList.remove('active'));
+    }
+    renderTable();
+  });
+});
+
+// Clear
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('genreFilter').value = '';
+  document.getElementById('platformFilter').value = '';
+  document.getElementById('decadeFilter').value = '';
+  document.getElementById('ratingFilter').value = '';
+  activeQuickTag = null;
+  document.querySelectorAll('.filter-tag').forEach(b => b.classList.remove('active'));
+  renderTable();
+});
+
+// Init
+initFilters();
+initQuickTags();
+renderTable();
+</script>
+</body>
+</html>
